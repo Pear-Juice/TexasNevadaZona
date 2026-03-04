@@ -1,15 +1,17 @@
+class_name TightenerGame
+
 extends Control
 
 signal minigame_finished(success: bool)
 
 @export var num_dots : int = 12       			# how many dots total for this level
-@export var dot_speed : float = 150.0			# Speed of the dots 
-@export var spawn_interval_min : float = 0.5	# Min time to spawn
-@export var spawn_interval_max : float = 2.0	# Max time to spawn
+@export var dot_speed : float = 450.0			# Speed of the dots 
+@export var spawn_interval_min : float = 0.25	# Min time to spawn
+@export var spawn_interval_max : float = 1.0	# Max time to spawn
 @export var success_ratio : float = 0.9  		# 90% of dots must be hit
 @export var spin_degrees_per_hit : float = 20.0
 
-@onready var bolt_indicator : Control = $RotatingIndicator
+@onready var bolt_indicator : Sprite2D = $PivotNode/RotatingIndicator
 @onready var title_label : Label    = $TitleLabel
 @onready var lane        : Control  = $Lane
 @onready var hit_zone    : ColorRect = $HitZone
@@ -25,12 +27,16 @@ var hits : int = 0
 var active_notes : Array = []
 var spawn_timer : float = 0.0
 var spawned_count : int = 0
-
+var GoodSound := load("res://Assets/Minigame sounds/tighten.wav")
+var BadSound := load("res://Assets/Minigame sounds/tighten_fail.wav")
 var screen_height : float = 0.0
+var sound_cooldown := 0.1
+var last_sound_time := -999.0
+
 
 func _ready() -> void:
 	randomize()
-	bolt_indicator.pivot_offset = bolt_indicator.size * 0.5
+	#bolt_indicator.pivot_offset = bolt_indicator.size * 0.5
 	screen_height = get_viewport_rect().size.y
 	hits = 0
 	required_hits = int(ceil(num_dots * success_ratio))
@@ -63,7 +69,6 @@ func _wait_for_any_button_to_finish() -> void:
 	# TODO Connect with main game
 	if _any_button_pressed():
 		minigame_finished.emit(result_success)
-		get_tree().quit()  # replace with scene change later
 
 func _any_button_pressed() -> bool:
 	return Input.is_action_just_pressed("ui_left") \
@@ -100,7 +105,7 @@ func _process_playing(delta: float) -> void:
 func _spawn_dot() -> void:
 	var lbl := Label.new()
 	lbl.text = "•"
-	lbl.add_theme_font_size_override("font_size", 32)
+	lbl.add_theme_font_size_override("font_size", 42)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var start_pos = Vector2()
@@ -119,6 +124,7 @@ func _move_notes(delta: float) -> void:
 
 		if lbl.global_position.y > screen_height:
 			active_notes.erase(lbl)
+			play_sound(false)
 			lbl.queue_free()
 
 func _check_input_for_hit() -> void:
@@ -135,9 +141,13 @@ func _check_input_for_hit() -> void:
 
 	if dot_y >= zone_top and dot_y <= zone_bottom:
 		_on_correct_hit(lbl)
-	# ignored failed buttons
+	else:
+		play_sound(false)
+		active_notes.erase(lbl)
+		lbl.queue_free()
 
 func _on_correct_hit(lbl: Label) -> void:
+	play_sound(true)
 	hits += 1
 	active_notes.erase(lbl)
 	lbl.queue_free()
@@ -147,9 +157,24 @@ func _on_correct_hit(lbl: Label) -> void:
 	var target_rotation = bolt_indicator.rotation + deg_to_rad(spin_degrees_per_hit)
 	var tween = create_tween()
 	tween.tween_property(bolt_indicator, "rotation", target_rotation, 0.1)
-
+	
 	if hits >= required_hits:
 		_on_success()
+
+func play_sound(is_good: bool) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+
+	if now - last_sound_time < sound_cooldown:
+		return
+
+	last_sound_time = now
+
+	if is_good:
+		$AudioStreamPlayer.stream = GoodSound
+		$AudioStreamPlayer.play(0.0)
+	else:
+		$AudioStreamPlayer.stream = BadSound
+		$AudioStreamPlayer.play(0.0)
 
 func _update_title() -> void:
 	var remaining = required_hits - hits
