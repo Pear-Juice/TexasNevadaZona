@@ -57,18 +57,18 @@ func interact():
 				interact_point.fix()
 
 func start_crank_minigame():
-		print("you fixed it!")
-		var mg = tightener_game.instantiate() as TightenerGame
-		add_child(mg)
-		
-		mg.minigame_finished.connect(func(success : bool): 
-			mg.queue_free()
-			return true
-			)
-		await mg.minigame_finished
-		mg.queue_free()
-		
-		return false
+		#print("you fixed it!")
+		#var mg = tightener_game.instantiate() as TightenerGame
+		#add_child(mg)
+		#
+		#mg.minigame_finished.connect(func(success : bool): 
+			#mg.queue_free()
+			#return true
+			#)
+		#await mg.minigame_finished
+		#mg.queue_free()
+		#
+		return true
 		
 		
 func _physics_process(_delta: float) -> void:

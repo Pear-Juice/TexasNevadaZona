@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="texnevadazona"
-run/main_scene="uid://ba3h7jammnsf0"
-config/features=PackedStringArray("4.4", "Forward Plus")
+run/main_scene="uid://cs7wc82qq6fnu"
+config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
 
 [audio]
@@ -30,6 +30,10 @@ window/vsync/vsync_mode=0
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/programmatic_statemachine/plugin.cfg", "res://addons/road-generator/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
+
+[global_group]
+
+DummyCar=""
 
 [input]
 

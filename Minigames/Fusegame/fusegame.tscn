@@ -16,6 +16,7 @@ grow_vertical = 2
 script = ExtResource("1_l01gi")
 
 [node name="Ambiance" type="ColorRect" parent="."]
+layout_mode = 0
 offset_left = -5.0
 offset_top = -2.0
 offset_right = 1718.0
