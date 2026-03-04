@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3 uid="uid://cs7wc82qq6fnu"]
+[gd_scene load_steps=38 format=3 uid="uid://cs7wc82qq6fnu"]
 
 [ext_resource type="PackedScene" uid="uid://o2ciy4u1wntk" path="res://Assets/Main Menu Models/motel_sign.glb" id="1_6me7m"]
 [ext_resource type="Script" uid="uid://bjyb4ilrqlsf3" path="res://Menus/MainMenu.gd" id="1_slyvu"]
@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" uid="uid://d3o8854078d3" path="res://Assets/Environment/Buildings/GasStation.gltf" id="12_i7bhs"]
 [ext_resource type="Shader" path="res://Shaders/Clouds.gdshader" id="14_mqohn"]
 [ext_resource type="Theme" uid="uid://cdbukplfmjtoy" path="res://Menus/Main_Menu.tres" id="16_05mgo"]
+[ext_resource type="AudioStream" uid="uid://fntoacc4uiuk" path="res://Assets/Music/Driving - Building - 104 bars.wav" id="18_stm5f"]
+[ext_resource type="AudioStream" uid="uid://d3uxdwi12vaq0" path="res://Assets/Sounds/UI Sounds/click.mp3" id="19_7w3ao"]
 
 [sub_resource type="Gradient" id="Gradient_3ch0s"]
 offsets = PackedFloat32Array(0.2, 1)
@@ -166,9 +168,11 @@ shader_parameter/rotation_matrix = Transform2D(1.6, -1.2, 1.2, 1.6, 0, 0)
 [sub_resource type="PlaneMesh" id="PlaneMesh_05mgo"]
 size = Vector2(10000, 10000)
 
-[node name="Menu" type="Node3D"]
+[node name="Menu" type="Node3D" node_paths=PackedStringArray("audio", "menu_player")]
 script = ExtResource("1_slyvu")
 dummy_car = ExtResource("2_ictas")
+audio = NodePath("AudioStreamPlayer")
+menu_player = NodePath("MenuPlayer")
 
 [node name="Spawn" type="Node3D" parent="."]
 unique_name_in_owner = true
@@ -441,6 +445,14 @@ offset_left = 340.0
 offset_top = 788.0
 offset_right = 655.0
 offset_bottom = 866.0
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18_stm5f")
+volume_db = -11.093
+
+[node name="MenuPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("19_7w3ao")
+volume_db = -11.093
 
 [connection signal="pressed" from="CanvasLayer2/Control/PLAY" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="CanvasLayer2/Control/CRASH" to="." method="_on_crash_pressed"]
